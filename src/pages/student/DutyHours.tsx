@@ -55,6 +55,9 @@ export default function DutyHours({ student, canLog = true }: { student: Student
   const [claimBusy, setClaimBusy] = useState<string | null>(null);
   // The office has a head in AniSkolar: only duties they confirm count.
   const [confirmationRequired, setConfirmationRequired] = useState(false);
+  // This account may log duties on any date, not just today (set by hand
+  // for single accounts on the server).
+  const [anyDate, setAnyDate] = useState(false);
   // The office head's evaluation of this term, once done.
   const [evaluated, setEvaluated] = useState(false);
   const [evaluation, setEvaluation] = useState<ScholarEvaluation | null>(null);
@@ -72,6 +75,7 @@ export default function DutyHours({ student, canLog = true }: { student: Student
       setKnownTerms(body.terms ?? []);
       setLog(body.log);
       setHeadOnLeave(body.headOnLeave ?? null);
+      setAnyDate(!!body.anyDate);
       setConfirmationRequired(!!body.summary?.confirmationRequired);
       setEvaluated(!!body.evaluated);
       setEvaluation(body.evaluation ?? null);
@@ -235,7 +239,7 @@ export default function DutyHours({ student, canLog = true }: { student: Student
               <p className="mt-0.5 text-amber-800">Keep logging your duties. They wait for your head to confirm them when they’re back, so they won’t be removed after {REVIEW_WINDOW_HOURS} hours.</p>
             </div>
           )}
-          {!canLog ? <NoLongerScholarCard /> : log.officeAssigned ? <AddDutyForm log={log} onSave={save} confirmationRequired={confirmationRequired} /> : <AwaitingOfficeCard />}
+          {!canLog ? <NoLongerScholarCard /> : log.officeAssigned ? <AddDutyForm log={log} onSave={save} confirmationRequired={confirmationRequired} anyDate={anyDate} /> : <AwaitingOfficeCard />}
         </div>
       </div>
       {!!log.expiredEntries?.length && <ExpiredDutiesNote entries={log.expiredEntries} />}
@@ -417,7 +421,7 @@ function ExpiredDutiesNote({ entries }: { entries: NonNullable<DutyLog['expiredE
 // Duties are logged on the day they're rendered: the date is today. The
 // only other dates offered are those of duties the office head flagged,
 // to log the corrected duty in place of the flagged one.
-function AddDutyForm({ log, onSave, confirmationRequired = false }: { log: DutyLog; onSave: (log: DutyLog) => void; confirmationRequired?: boolean }) {
+function AddDutyForm({ log, onSave, confirmationRequired = false, anyDate = false }: { log: DutyLog; onSave: (log: DutyLog) => void; confirmationRequired?: boolean; anyDate?: boolean }) {
   const today = todayInManila();
   const flaggedDates = [...new Set(log.entries.filter(e => e.status === 'flagged' && e.date !== today).map(e => e.date))].sort();
   const [date, setDate] = useState(today);
@@ -444,7 +448,7 @@ function AddDutyForm({ log, onSave, confirmationRequired = false }: { log: DutyL
     // id), so the office head sees the correction, not a new duty.
     let entries = log.entries;
     let replacing: DutyEntry | undefined;
-    if (date !== today) {
+    if (date !== today && !anyDate) {
       const i = entries.findIndex(x => x.status === 'flagged' && x.date === date);
       if (i < 0) { setError('You can only log a duty on the day you render it.'); return; }
       replacing = entries[i];
@@ -462,7 +466,9 @@ function AddDutyForm({ log, onSave, confirmationRequired = false }: { log: DutyL
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
         <label className="block">
           <span className={labelClass}>Date</span>
-          {flaggedDates.length ? (
+          {anyDate ? (
+            <input type="date" value={date} onChange={e => { setDate(e.target.value); setTimeIn(''); setTimeOut(''); }} className={`mt-1.5 ${inputClass}`} />
+          ) : flaggedDates.length ? (
             <select value={date} onChange={e => { setDate(e.target.value); setTimeIn(''); setTimeOut(''); }} className={`mt-1.5 ${inputClass}`}>
               <option value={today}>Today, {formatDutyDate(today)}</option>
               {flaggedDates.map(d => <option key={d} value={d}>Fix flagged duty · {formatDutyDate(d)}</option>)}
@@ -505,7 +511,7 @@ function AddDutyForm({ log, onSave, confirmationRequired = false }: { log: DutyL
         {weekend && <span className="font-semibold text-amber-700"> · No duty on weekends</span>}
         {hours !== null && <> · <span className="font-bold text-slate-700">{formatHours(hours)} hours</span></>}
       </p>
-      <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500"><span className="font-semibold text-slate-700">Duty rules:</span> {DUTY_RULES_TEXT} Only times that fit these rules are listed. Log each duty on the day you render it; you can’t add duties for earlier days.{confirmationRequired && ` Your office head has ${REVIEW_WINDOW_HOURS} hours to confirm a duty, or it’s removed.`}</p>
+      <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500"><span className="font-semibold text-slate-700">Duty rules:</span> {DUTY_RULES_TEXT} Only times that fit these rules are listed. {anyDate ? 'You can log a duty on any date.' : 'Log each duty on the day you render it; you can’t add duties for earlier days.'}{confirmationRequired && ` Your office head has ${REVIEW_WINDOW_HOURS} hours to confirm a duty, or it’s removed.`}</p>
       {error && <p role="alert" className="text-xs font-semibold text-rose-600">{error}</p>}
     </form>
   );

@@ -1,12 +1,17 @@
 # AniSkolar — hand-off notes
 
-_Last updated 2026-10-18._
+_Last updated 2026-12-29._
 
-Work branch: `main` in both repos (frontend + backend).
-Not merged into `main` yet. The repos moved to the Lauron-PatrickJames
-GitHub account (Lauron-PatrickJames/AniSkolar_Frontend and
-AniSkolar_Backend); update your `origin` with `git remote set-url` if you
-cloned the old addresses.
+Work branch: `main` in both repos (frontend + backend), at
+github.com/Lauron-PatrickJames/AniSkolar_Frontend and
+.../AniSkolar_Backend (both public). Pushing to `main` deploys: Vercel
+builds the frontend, Render the backend.
+
+Live: https://www.aniskolar.com (Vercel), API at
+https://aniskolar-api.onrender.com (Render Starter, Singapore), database
+on MongoDB Atlas Flex (AWS Singapore, daily backups), files in Azure Blob
+Storage. The capstone was defended in Nov 2026; the panel's requested
+changes are done (see "Changes 2026-11 (panel and defense)").
 
 ## Where things stand
 - Demo data is back as an option (2026-10-29): `node scripts/seed-demo.js`
@@ -20,22 +25,24 @@ cloned the old addresses.
   `AZURE_STORAGE_CONTAINER=aniskolar-demo` in the backend `.env` and
   restart; set them back for the real `aniskolar` database and
   `aniskolar-files`. Re-running wipes and refills the demo only.
-- The full feature list is in **FEATURES.md**.
-- Features are essentially complete: student portal (profile, Explore /
+- The full feature list is in **FEATURES.md**. Setup for each repo is in
+  its README.md; Playwright tests are explained in `e2e/README.md`.
+- Tests: backend `npm test` (about 250 tests, no database needed);
+  frontend `npm run lint` (type-check) and `npm run test:e2e`.
+- Features are complete: student portal (profile, Explore /
   Compare, applications for SFAG, Entrance, EBPSP, POLCA and Alumni,
   renewals, duty hours, messages), AdSO console (applications, renewals,
   scholars, duty hours with offices and events, statistics, FSE report,
   messages, announcements with Facebook and Outlook email, scholarships
   and the requirements matrix), POLCA / Alumni office consoles.
-- Not done yet: deployment (see "Still needed"), an AdSO screen for
-  verifying profiles and correction requests, and a saved automated test
-  suite (changes were tested with throwaway scripts against a separate
-  test database, `aniskolar_renewal_test`; those scripts aren't in the
-  repos).
-- Waiting on others: Heraldo Filipino details (AdSO), POLCA's rules,
-  COSA accounts, DLSU-D IT for sending email as the Scholarship mailbox.
+- Not done yet: Data Privacy Act consent at first sign-in, an AdSO
+  screen for verifying profiles and correction requests (see "Still
+  needed" and "Open ideas").
+- Waiting on others: COSA accounts, DLSU-D IT for sending email as the
+  Scholarship mailbox, the full 19-item evaluation form.
 
 Contents: After pulling · Configuration · Rules worth knowing ·
+Changes 2026-11 (panel and defense) ·
 Renewals · Duty hours · Messages · Email (Outlook) · Profile · Scholarship
 status announcements · Scholarship requirements · Office facts · File
 storage · Programs list · FSE report · Still needed · Open ideas.
@@ -75,6 +82,7 @@ storage · Programs list · FSE report · Still needed · Open ideas.
 | `SFAG_OPEN_ALL_YEAR` | `true` lets the SFAG be opened outside June–July (demos/testing). **Remove before going live.** |
 | `EMAIL_SENDS_PER_MINUTE` | Personal emails (reminders, summaries) sent per minute from the outbox; default 1. |
 | `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`, `FB_GRAPH_VERSION` | Facebook Page cross-posting (`services/facebook.js`). |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT` | Sentry error reporting (`instrument.js`; student details scrubbed by `utils/sentryScrub.js`). Empty locally. The frontend has `VITE_SENTRY_DSN`. |
 
 Azure (Azure for Students, resource group `aniskolar`):
 `aniskolarfiles` (storage, Southeast Asia), `aniskolar-email` (Email
@@ -399,21 +407,96 @@ other office's **approved** scholars, live and read-only.
 | `VICISSITUDE` | Vicissitude | Vicissitude Scholarship Program |
 | `ROTC` | ROTC Office (267th NROTCU) | 267th NROTC Scholarship |
 | `USG` | University Student Government | USG Student Financial Aid Grant |
-| `HERALDO` | Heraldo Filipino | Heraldo Filipino Scholarship (details to follow) |
+| `HERALDO` | Heraldo Filipino | Heraldo Filipino Scholarship |
 | `CICSSG`, `CBAASG`, `COEDSG`, `CCJESG`, `CEATSG`, `CTHMSG`, `COSSG` | College student governments | none yet: they create their own once their agreements are done |
 
 - Giving someone an office account: in Clerk set their publicMetadata to
   `{ "role": "admin", "office": "SDO" }` (the code from the table). The
   list lives in the backend's `data/offices.js` and the frontend's
   `OFFICES` in src/data/scholarships.ts; keep them the same.
-- Athletic, Vicissitude, ROTC, USG and Heraldo were "info only" before;
-  they now take online applications (standard form) and **start closed**
-  (`defaultStatus` in data/scholarships.js) until their office opens them.
+- Athletic, Vicissitude, ROTC and Heraldo have **no application** since
+  Nov 2026: the office adds its members (see "Changes 2026-11"). The USG
+  takes online applications (standard form) and **starts closed**
+  (`defaultStatus` in data/scholarships.js) until it opens them.
 - Any office can create scholarships for itself (Scholarships → New
   scholarship; the office is fixed to theirs) and open renewal periods for
   its own. The AdSO's Renewals list shows its own scholarships only.
 - Not in AniSkolar (granted without application): PD 577, Usaha Tega
   Foundation, Kundirana, NBCMSEF, CCTI. Performing Arts Group declined.
+
+## Changes 2026-11 (panel and defense)
+Panel feedback (Nov 2026), all done:
+- **Sign-up:** 1st years have no GPA field.
+- **Explore Grants:** neutral card colors. `src/components/ApplyCheck.tsx`
+  (`APPLY_CHECKS`) asks a question before applying: the EBPSP asks about
+  the parent / guardian; the members-only scholarships (s7 Athletic,
+  s8 Vicissitude, s10 ROTC, s12 Heraldo) ask whether the student is a
+  member, then explain that the office adds members, or invite them to join
+  (`joinLabel`). Scholarships without an application show "No application
+  needed" and "How scholars are chosen", no Apply button or Open badge.
+- **Members-only offices** (`MEMBER_OFFICES = ['SDO','ROTC','VICISSITUDE','HERALDO']`):
+  no application; the office adds scholars one at a time or uploads its
+  member list (`MemberUploadDialog`,
+  `POST /api/applications/direct-award/bulk`, up to 500 per upload).
+- **Academic Scholarship:** the AdSO uploads the Registrar's list (any
+  file layout; columns are matched in a preview, no template) or adds one
+  scholar; no approval chain, since the Registrar already chose them.
+- **Approval chain** (`utils/approvalChain.js`, Clerk `adsoRole`:
+  `associate` / `head` / `director`): AdSO scholarships go Associate →
+  Head → Director. Scholars the AdSO adds by hand (`ManualScholarDialog`)
+  enter the chain at the adder's role.
+- **Not renewed ends the scholarship:** `endIfNotRenewed` in
+  routes/renewals.js sets `endedAt` and `endReason: 'Not Renewed'`;
+  `requireScholar` / `requireSfagScholar` need `endedAt: null`, so renewals
+  and duty hours go away.
+- **Notifications:** newest first; "received" and "approved" worded
+  apart; the approval template reworded. Slimmer sidebar chip; My
+  Applications badge.
+- **GPA Calculator:** the official DLSU-D bachelor's grading table, and
+  suggested scholarships filtered by the student's program (`isEligible`).
+- **Office head on leave:** stored in `DutySetting.leaves`
+  (`PUT /api/office/leave`, optional return date). While on leave, the
+  48-hour removal of unconfirmed duties waits (`utils/dutyExpiry.js`), and
+  counts again from the return. Scholars and the AdSO's Duty hours list see
+  "Head on leave".
+- **AdSO pages:** Scholarships grouped ("Your scholarships" / "Other
+  offices' scholarships"); Scholars filter by scholarship; Students page
+  lists everyone (no tabs or cards); bigger Duty Hours event cards; a
+  nearly full-screen attendance dialog with zoom; Scholarship Matrix
+  labels; Offices dialog alignment; hover highlight on every table row;
+  Export to Excel on Renewals and Duty hours; the Scholars export has no
+  Approval Rate column; FSE's button just says "Export".
+- **Statistics:** no average decision time; the export lets the office
+  choose what to include, which scholarships and which columns.
+- **Messages:** fixed-size New message dialog with prefetched tabs; Enter
+  sends; delete within 24 hours (`unsentAt`; gone for both sides);
+  automatic replies (`models/AutoReply.js` by office code,
+  `utils/autoReplies.js`: `replyAfter`, `matchFaq`, `askQuickQuestion`,
+  `inOfficeHours`; `Message.auto` = `welcome` | `away` | `faq`), with
+  suggested FAQs in `AutoRepliesDialog`. An automatic reply is timed just
+  after the message it answers (`createdAt + 1`), so it always sorts after
+  it. Default quick replies are `MESSAGE_STARTERS` in
+  routes/replyTemplates.js.
+- **Stale builds:** `vercel.json` rewrites everything except `/assets/` to
+  `index.html` (a missing asset used to be answered with the page and
+  cached), and `main.tsx` (`reloadForUpdate`) reloads once when an old
+  build's chunk is gone.
+
+After the defense:
+- **Single-account duty override:** `Student.dutyAnyDate: true` (set by
+  hand in the database, never from a request) lets that scholar log duties
+  on any date and enter their own required hours instead of the AdSO's
+  (`dutyRules` and `PUT /mine` in routes/dutyHours.js; date picker in
+  DutyHours.tsx). Used for one team member's account.
+- **Dependencies:** all Dependabot alerts fixed (2026-12-29): vite 6.4.6,
+  react-router 7.18.8, mongodb / mongoose updated. `overrides` in
+  package.json pin `unzipper` and `uuid` (frontend, via exceljs) and
+  `readdir-glob` 4 (backend, via archiver, for a patched minimatch)
+  instead of downgrading those libraries. archiver 8 exports classes:
+  `const { ZipArchive } = require('archiver')`.
+- **Storage:** every file is in Azure; GridFS holds none (checked
+  2026-11-20). `utils/gridfs.js` keeps GridFS only as the local-development
+  fallback and for reads of files not moved yet.
 
 ## Changes 2026-11-03
 - **Office forms** (src/data/officeForms.ts, backend data/officeForms.js;
@@ -963,8 +1046,9 @@ Backend on Render (`render.yaml` in the backend repo is a Blueprint):
    can wait until the frontend has its address.
 3. Open `https://aniskolar-api.onrender.com/` → "AniSkolar API is running".
 4. MongoDB Atlas → Network Access: allow `0.0.0.0/0` (Render's IPs change).
-5. `plan: free` sleeps after 15 minutes idle (first visit ~1 min; timers
-   pause). Switch to **Starter** for real use.
+5. The service is on **Starter** (`render.yaml`), which never sleeps, so
+   scheduled announcements, the email outbox and Automation keep running.
+   (`free` slept after 15 minutes idle and once failed to wake, Nov 2026.)
 
 Frontend on Vercel (`vercel.json`: every path serves `index.html`, needed
 for `/sso-callback`):
@@ -980,28 +1064,22 @@ mode" badge); the production instance needs the custom domain. The
 backend also has a `Procfile`, used only if it's ever put on Heroku.
 
 ## Still needed
-- From the AdSO: Heraldo Filipino details — still being coordinated.
-  (EBPSP documents and SFAG duty hours confirmed 2026-10-18.)
-- POLCA: confirm 2 scholars per college (by college, not program) and
-  that there are no renewals. (Alumni's 2 campus-wide, no renewals:
-  confirmed by the group, 2026-10-19.)
+- **Data Privacy Act (RA 10173) consent:** today the application form only
+  shows a notice (`WizardShell.tsx`). Add a required consent step at first
+  sign-in, saved with the date and notice version (asked again when the
+  notice changes), and a Privacy Policy page with the DPO's contact.
 - COSA: whether COSA gets its own AniSkolar account to propose events
-  (on hold — the group will talk to COSA). For now the AdSO enters COSA
-  events.
-- Group decisions: re-add PAG or not; whether the closing announcement
-  starts unticked. (A "keep this one" button for a second internal
-  scholarship was considered and dropped.)
-- Email for real use: aniskolar.com as a custom sender domain in
-  `aniskolar-email` and a quota increase, or (better) DLSU-D IT's
-  permission to send as the Scholarship mailbox — see "Email (Outlook)".
-- Deployment: buy aniskolar.com; Heroku student credits (support ticket
-  open); then Procfile/engines, Vercel config, production env vars (every
-  row in "Configuration", with `APP_URL` = the real address), Clerk
-  production instance + DNS, Microsoft OAuth app, Facebook Page.
-- Before going live: remove `SFAG_OPEN_ALL_YEAR` (on for the Oct 2026
-  demo) and set
+  (on hold). For now the AdSO enters COSA events.
+- Email for real use: DLSU-D IT's permission to send as the Scholarship
+  mailbox, or aniskolar.com as a custom sender domain in `aniskolar-email`
+  with a quota increase — see "Email (Outlook)".
+- Before real use: remove `SFAG_OPEN_ALL_YEAR` on Render, set
   `ANNOUNCEMENT_EMAIL_BATCHES_PER_MINUTE` and `EMAIL_SENDS_PER_MINUTE` to
-  what the sender allows; turn on the Automation jobs the office wants.
+  what the sender allows, and turn on the Automation jobs the office wants.
+- Defense demo leftovers: the demo setup changed a few live accounts and
+  records. Undo scripts (with the saved previous state) are in a
+  `defense-demo` folder kept outside the repos, including one for the
+  dutyAnyDate account. Run them only if the demo state should go.
 
 ## Open ideas (not done)
 Done from earlier lists (2026-10-19): reminders, morning summary and
@@ -1009,8 +1087,9 @@ start-of-semester office assignment (Automation), renewal check + bulk
 renew, message templates, download all files (.zip), office portal.
 
 Recommended next, most useful first:
-1. Decision emails: email the student when an application or renewal is
-   decided (approved, needs revision, not renewed), not only in the portal.
+1. (Partly done: offices can email decisions with custom automations on
+   the Automation page, `utils/customAutomations.js`. A built-in email on
+   every decision is still open.)
 2. Auto-close periods: renewal / application periods close at their
    deadline; holders who never submitted become "Not renewed – no
    submission" (undoable); the closing announcement goes out.

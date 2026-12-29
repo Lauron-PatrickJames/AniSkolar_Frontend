@@ -16,8 +16,26 @@ async function signIn(page: Page, options: Parameters<typeof mockApi>[1] = {}) {
   await clerk.signIn({ page, emailAddress: EMAIL! });
 }
 
+// A new student agrees to the privacy notice before the profile form.
+async function agree(page: Page) {
+  await expect(page.getByRole('heading', { name: 'Your data privacy' })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('checkbox', { name: /I have read this notice/ }).check();
+  await page.getByRole('button', { name: 'Agree and continue' }).click();
+}
+
+test('an existing student agrees to the privacy notice before using the portal', async ({ page }) => {
+  await signIn(page, { student: { privacyConsentNeeded: true } });
+  await expect(page.getByRole('heading', { name: 'Your data privacy' })).toBeVisible({ timeout: 20_000 });
+  // Not without ticking the box.
+  await page.getByRole('button', { name: 'Agree and continue' }).click();
+  await expect(page.getByText('Tick the box to agree before continuing.')).toBeVisible();
+  await agree(page);
+  await expect(page.getByText(/good (morning|afternoon|evening),/i)).toBeVisible({ timeout: 15_000 });
+});
+
 test('a new student only gives the core, then reaches the dashboard', async ({ page }) => {
   await signIn(page, { newStudent: true });
+  await agree(page);
   await expect(page.getByRole('heading', { name: /welcome/i })).toBeVisible({ timeout: 20_000 });
   // Only the core: no personal, contact or family fields.
   await expect(page.getByLabel(/date of birth/i)).toHaveCount(0);
@@ -41,6 +59,7 @@ test('a new student only gives the core, then reaches the dashboard', async ({ p
 test('a new student can choose to complete the full profile, and skip the rest any time', async ({ page }) => {
   const patches: Record<string, unknown>[] = [];
   await signIn(page, { newStudent: true, patches });
+  await agree(page);
   await expect(page.getByRole('heading', { name: /welcome/i })).toBeVisible({ timeout: 20_000 });
   await page.getByLabel('Student number').fill('202300001');
   await page.getByPlaceholder('Search your program').fill('BSIT');

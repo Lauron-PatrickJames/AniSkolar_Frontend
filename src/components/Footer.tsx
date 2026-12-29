@@ -111,7 +111,9 @@ export default function Footer() {
 
         {/* Bottom row: kept clear of the round "back to top" button. */}
         <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-emerald-50/55 sm:flex-row sm:items-center sm:justify-between sm:pr-20">
-          <p id="copyright">© {new Date().getFullYear()} De La Salle University–Dasmariñas. All rights reserved.</p>
+          <p id="copyright">© {new Date().getFullYear()} De La Salle University–Dasmariñas. All rights reserved.{' '}
+            <a href="/privacy" className="rounded-sm font-semibold text-emerald-200 underline-offset-2 hover:text-white hover:underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-300">Privacy Policy</a>
+          </p>
           <p>
             Developed by{' '}
             {DEVELOPERS.map((d, i) => (

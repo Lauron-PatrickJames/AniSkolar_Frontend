@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
@@ -54,6 +54,11 @@ if (!PUBLISHABLE_KEY) {
 // mounts.
 const isSsoCallback = window.location.pathname === '/sso-callback';
 
+// /privacy: the privacy policy, also a real address, so it can be linked
+// and read without signing in.
+const isPrivacyPage = /^\/privacy\/?$/.test(window.location.pathname);
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage.tsx'));
+
 // Number inputs everywhere: browsers accept e, E, + and - in them
 // (scientific notation), which no field here wants. Phone numbers and
 // amounts typed as text are filtered by their fields (utils/numericInput).
@@ -72,7 +77,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Sentry.ErrorBoundary fallback={({ error }) => (isStaleChunk(error) && reloadForUpdate() ? <></> : <CrashScreen />)}>
       <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
-        {isSsoCallback ? <SsoCallbackPage /> : <App />}
+        {isSsoCallback ? <SsoCallbackPage /> : isPrivacyPage ? <Suspense fallback={null}><PrivacyPage /></Suspense> : <App />}
       </ClerkProvider>
     </Sentry.ErrorBoundary>
   </StrictMode>

@@ -736,6 +736,9 @@ export interface StudentProfile {
   // answered, so an empty list then means "none".
   declaredScholarships?: DeclaredScholarship[];
   declaredScholarshipsAt?: string;
+  // Still has to agree to the current Data Privacy Act notice (computed by
+  // the backend from privacyConsents; see PrivacyConsentPage).
+  privacyConsentNeeded?: boolean;
 
   // Academic details are self-reported until an office verifies them,
   // per group; a verified group can't be edited by the student.

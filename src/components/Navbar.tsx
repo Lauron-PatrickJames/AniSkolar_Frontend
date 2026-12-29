@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bell, User, LogOut, Settings, Shield, ChevronDown, Menu, X, ArrowRight } from 'lucide-react';
+import { Bell, User, LogOut, Settings, Shield, FileText, ChevronDown, Menu, X, ArrowRight } from 'lucide-react';
 import { StudentProfile, Application, Announcement } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { buildNotifications, markAllRead, markRead, NotificationItem, DutyNotice } from '../utils/notifications';
@@ -328,6 +328,16 @@ export default function Navbar({
                       <Shield className="w-4 h-4 text-slate-400 shrink-0" />
                       <span>Account security</span>
                     </button>
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setShowProfileMenu(false)}
+                      className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center space-x-2"
+                    >
+                      <FileText className="w-4 h-4 text-slate-400 shrink-0" />
+                      <span>Privacy Policy</span>
+                    </a>
                   </div>
 
                   <div className="py-1">

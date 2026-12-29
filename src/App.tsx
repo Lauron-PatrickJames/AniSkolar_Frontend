@@ -28,6 +28,7 @@ import { useRefreshTick } from './utils/useRefreshTick';
 const MyScholarship = lazy(() => import('./pages/student/MyScholarship'));
 const MyApplications = lazy(() => import('./pages/student/MyApplications'));
 const CompleteProfilePage = lazy(() => import('./pages/CompleteProfilePage'));
+const PrivacyConsentPage = lazy(() => import('./pages/PrivacyConsentPage'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const Dashboard = lazy(() => import('./pages/student/Dashboard'));
 const ExploreGrants = lazy(() => import('./pages/student/ExploreGrants'));
@@ -201,6 +202,10 @@ export default function App() {
   const [isLoadingResubmit, setIsLoadingResubmit] = useState(false);
 
   const [student, setStudent] = useState<StudentProfile>(defaultStudent);
+  // The new account that agreed to the privacy notice, until its profile is
+  // saved with the agreement. By user, so another account signing in on the
+  // same tab is asked too.
+  const [consentedUserId, setConsentedUserId] = useState<string | null>(null);
   const [applications, setApplications] = useState<Application[]>([]);
   // False until the signed-in student's applications have been fetched, so
   // scholar-only pages don't redirect a scholar away while they load.
@@ -923,6 +928,28 @@ export default function App() {
   // The head of a duty office.
   if (isSignedIn && authPhase === 'office' && officeHead) {
     return <Suspense fallback={<OfficeShellSkeleton />}><OfficePortal head={officeHead} onLogout={handleLogout} /></Suspense>;
+  }
+
+  // The Data Privacy Act notice comes before anything else a student does.
+  // Staff and office heads never get here with it needed.
+  const isNewStudent = authPhase === 'needs-profile' && !student.studentNumber;
+  const needsConsent = isNewStudent
+    ? consentedUserId !== user?.id
+    : (authPhase === 'needs-profile' || authPhase === 'ready') && role === 'student' && student.privacyConsentNeeded === true;
+  if (isSignedIn && needsConsent) {
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-slate-50"><FormSkeleton label="Loading" /></div>}>
+        <PrivacyConsentPage
+          existing={!isNewStudent}
+          onLogout={handleLogout}
+          onAgreed={updated => {
+            if (updated) setStudent(updated);
+            else setConsentedUserId(user?.id ?? null);
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      </Suspense>
+    );
   }
 
   // Signed in with Clerk, but no academic profile in MongoDB yet.

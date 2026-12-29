@@ -113,6 +113,10 @@ export async function mockApi(page: Page, {
       student = { ...STUDENT, ...route.request().postDataJSON(), completion: COMPLETION };
       return json(route, { student }, 201);
     }
+    if (pathname === '/api/students/me/privacy-consent' && method === 'POST') {
+      student = { ...student, privacyConsentNeeded: false };
+      return json(route, { student });
+    }
     if (pathname === '/api/students/me' && method === 'PATCH') {
       const body = route.request().postDataJSON();
       patches.push(body);

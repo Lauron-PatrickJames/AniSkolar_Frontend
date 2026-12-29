@@ -44,3 +44,11 @@ test('Back from sign-in returns to the landing page sections', async ({ page }) 
   await expect(page.getByRole('button', { name: /sign in with microsoft/i })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Available Scholarships' })).toBeVisible();
 });
+
+test('the footer opens the privacy policy', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'dpo@dlsud.edu.ph' })).toBeVisible();
+});

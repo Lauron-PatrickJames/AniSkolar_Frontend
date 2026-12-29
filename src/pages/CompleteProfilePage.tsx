@@ -10,6 +10,7 @@ import { AcademicFields, ContactFields, FamilyFields, LockedValue, PersonalField
 import { DraftField, DraftSection, ProfileDraft, SECTION_FIELDS, draftFromStudent, draftToPayload, emptyDraft, validateDraft } from '../components/profile/profileForm';
 import { nameInitials, splitDirectoryName, titleCaseName } from '../utils/names';
 import { programDetails } from '../utils/profile';
+import { PRIVACY_NOTICE_VERSION } from '../data/privacyNotice';
 import { DeclaredScholarshipsFields, declaredFromStudent, declaredPayload, hasDeclaredErrors, validateDeclared } from '../components/profile/DeclaredScholarships';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
@@ -22,6 +23,9 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000
 // the student's first application, or right away: "Complete my full
 // profile" saves the essentials and then walks through the rest
 // (MoreDetailsSteps), each step saved as it goes and skippable.
+//
+// A new student agreed to the privacy notice just before this page
+// (PrivacyConsentPage); its version is sent with the details.
 //
 // `existing`: an older account that has a record but is missing part of
 // the core; only what's missing is asked for, saved with PATCH /me.
@@ -105,7 +109,7 @@ export default function CompleteProfilePage({ existing, onComplete }: CompletePr
       const res = await fetch(`${API_BASE_URL}/api/students/${existing ? 'me' : 'complete-profile'}`, {
         method: existing ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(existing ? core : { studentNumber: studentNumber.trim(), ...core }),
+        body: JSON.stringify(existing ? core : { studentNumber: studentNumber.trim(), ...core, privacyConsentVersion: PRIVACY_NOTICE_VERSION }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

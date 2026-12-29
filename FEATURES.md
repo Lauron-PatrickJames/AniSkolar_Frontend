@@ -13,6 +13,8 @@ Setup instructions and the rules behind each feature are in HANDOFF.md.
 
 ### Account and profile
 
+Before anything else, students read a Data Privacy Act (RA 10173) notice and agree to it: what's collected, why, who can see it, how long it's kept, their rights, and the University's Data Protection Officer. New students agree before filling in their profile, and existing ones on their next visit. The date and the version they agreed to are saved, and everyone is asked again if the notice changes. The notice is always readable at aniskolar.com/privacy, linked in the footer and the profile menu.
+
 Students sign in with their school Microsoft account and fill out their profile once. The student number has to be 9 digits, and the first 4 digits are the year they entered (1990 or later).
 
 The profile has their personal details, program, year level, GPA and family background (1st years don't enter a GPA). Programs come from the official DLSU-D list of 38 programs, and the college is filled in from the program. Every field is required except the telephone number and the name suffix (Jr., Sr., II and so on). 1st years can leave the GPA blank. A parent can be marked as deceased, which skips their contact number.
@@ -147,7 +149,6 @@ These depend on other people:
 - the complete 19-item evaluation form (AniSkolar has 15 of the items)
 
 These haven't been built yet:
-- explicit Data Privacy Act consent at first sign-in, saved with the date, and a privacy policy page (today the application form shows a privacy notice)
 - a screen for the AdSO to verify student profiles
 - closing renewal periods automatically at the deadline
 - the other ideas listed in HANDOFF.md

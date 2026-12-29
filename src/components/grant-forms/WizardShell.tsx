@@ -228,7 +228,7 @@ export function PrivacyNote({ officeLabel }: { officeLabel: string }) {
     <div className="flex items-start gap-2.5 px-1">
       <ShieldAlert className="mt-0.5 size-4 shrink-0 text-ink-subtle" aria-hidden />
       <p className="text-xs leading-relaxed text-ink-subtle">
-        <span className="font-medium text-ink-muted">Privacy:</span> The {officeLabel} complies with the Philippine Data Privacy Act of 2012. Your information is kept confidential and used solely to evaluate your scholarship application.
+        <span className="font-medium text-ink-muted">Privacy:</span> The {officeLabel} complies with the Philippine Data Privacy Act of 2012. Your information is kept confidential and used to evaluate your application and manage your scholarship. <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-ink-muted underline underline-offset-2 hover:text-ink">Privacy Policy</a>
       </p>
     </div>
   );

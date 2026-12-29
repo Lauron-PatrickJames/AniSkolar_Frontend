@@ -35,13 +35,13 @@ changes are done (see "Changes 2026-11 (panel and defense)").
   scholars, duty hours with offices and events, statistics, FSE report,
   messages, announcements with Facebook and Outlook email, scholarships
   and the requirements matrix), POLCA / Alumni office consoles.
-- Not done yet: Data Privacy Act consent at first sign-in, an AdSO
-  screen for verifying profiles and correction requests (see "Still
-  needed" and "Open ideas").
+- Not done yet: an AdSO screen for verifying profiles and correction
+  requests (see "Still needed" and "Open ideas").
 - Waiting on others: COSA accounts, DLSU-D IT for sending email as the
   Scholarship mailbox, the full 19-item evaluation form.
 
 Contents: After pulling · Configuration · Rules worth knowing ·
+Data privacy consent ·
 Changes 2026-11 (panel and defense) ·
 Renewals · Duty hours · Messages · Email (Outlook) · Profile · Scholarship
 status announcements · Scholarship requirements · Office facts · File
@@ -188,6 +188,22 @@ Communication Service with a free Azure-managed domain) connected to
     "Save note" path that recorded duplicate history entries;
   - staff-only notes use `POST /api/applications/:id/internal-notes` and
     are never sent to students.
+
+## Data privacy consent (2026-12-29)
+- `PrivacyConsentPage` comes before everything else a student does (staff
+  and office heads don't see it). New students agree before the profile
+  form; `POST /complete-profile` refuses without `privacyConsentVersion`.
+  Existing students are asked when `GET /me` says `privacyConsentNeeded`,
+  saved with `POST /me/privacy-consent`.
+- Saved as `Student.privacyConsents` (`version`, `acceptedAt`), one entry
+  per version agreed to.
+- The text is `src/data/privacyNotice.ts`, also shown at `/privacy`. When
+  what's collected, why, or who sees it changes, edit it and change
+  `PRIVACY_NOTICE_VERSION` there **and** in the backend's
+  `data/privacyNotice.js`; everyone is then asked again. Deploy both
+  together: until both match, agreeing is refused with a "reload" message.
+- The gate is in the portal, not on every API route: an existing student's
+  other API calls aren't refused for lack of consent.
 
 ## Renewals (admin: Review → Renewals; student: Renewal)
 - The AdSO opens a renewal period per scholarship + term (1st / 2nd
@@ -1064,10 +1080,11 @@ mode" badge); the production instance needs the custom domain. The
 backend also has a `Procfile`, used only if it's ever put on Heroku.
 
 ## Still needed
-- **Data Privacy Act (RA 10173) consent:** today the application form only
-  shows a notice (`WizardShell.tsx`). Add a required consent step at first
-  sign-in, saved with the date and notice version (asked again when the
-  notice changes), and a Privacy Policy page with the DPO's contact.
+- **Privacy notice review:** the consent step and `/privacy` are built (see
+  "Data privacy consent"), but the notice was written by the team. Have the
+  AdSO and the University's Data Protection Officer (dpo@dlsud.edu.ph)
+  approve the wording, how long records are kept, and how students under 18
+  give a parent's consent.
 - COSA: whether COSA gets its own AniSkolar account to propose events
   (on hold). For now the AdSO enters COSA events.
 - Email for real use: DLSU-D IT's permission to send as the Scholarship
